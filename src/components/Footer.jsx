@@ -29,23 +29,17 @@ const socials = [
   {
     label: 'Facebook',
     href: '#', // TODO: Facebook link
-    icon: (
-      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-    ),
+    icon: <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />,
   },
   {
     label: 'LinkedIn',
     href: '#', // TODO: LinkedIn link
-    icon: (
-      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.25 9.75h3.83v1.54h.05c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.14V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4z" />
-    ),
+    icon: <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.25 9.75h3.83v1.54h.05c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.14V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4z" />,
   },
   {
     label: 'X',
     href: '#', // TODO: X link
-    icon: (
-      <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.82l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" />
-    ),
+    icon: <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.82l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" />,
   },
 ];
 
@@ -65,20 +59,13 @@ const Footer = () => {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   return (
-    <footer className="relative mt-24 border-t border-white/10 bg-slate-950 text-slate-400">
-      {/* Subtle top ambient glow */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-indigo-500/10 to-transparent" />
-
-      <div className="relative mx-auto max-w-6xl px-6 pt-16">
+    <footer className="relative border-t border-white/10 bg-slate-950 text-slate-400">
+      <div className="mx-auto max-w-6xl px-6 pt-16">
         {/* CTA card */}
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur-md transition-colors hover:border-indigo-500/40 md:flex-row md:items-center">
           <div>
-            <h3 className="text-2xl font-semibold tracking-tight text-slate-50">
-              Ready to land your next role?
-            </h3>
-            <p className="mt-1 text-sm text-slate-400">
-              Get weekly job picks and career tips in your inbox.
-            </p>
+            <h3 className="text-2xl font-semibold tracking-tight text-slate-50">Ready to land your next role?</h3>
+            <p className="mt-1 text-sm text-slate-400">Get weekly job picks and career tips in your inbox.</p>
           </div>
 
           {subscribed ? (

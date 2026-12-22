@@ -16,20 +16,16 @@ const SCROLL_THRESHOLD = 5;
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const lastScrollY = useRef(0);
 
-  // Scroll down hole hide, scroll up hole show
+  // Niche scroll korle hide, uporer dike scroll korle show
   useEffect(() => {
-    lastScrollY.current = window.scrollY;
     let ticking = false;
 
     const update = () => {
       const currentY = window.scrollY;
       const diff = currentY - lastScrollY.current;
-
-      setIsScrolled(currentY > 10);
 
       if (currentY < HIDE_AFTER) {
         setIsHidden(false);
@@ -47,57 +43,50 @@ const Navbar = () => {
       }
     };
 
-    update();
+    lastScrollY.current = window.scrollY;
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const closeMenu = () => setIsOpen(false);
+
+  // Mobile menu khola thakle navbar hide hobe na
   const shouldHide = isHidden && !isOpen;
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 px-4 py-4 transition-transform duration-300 ease-out sm:px-6 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl transition-transform duration-300 ease-out ${
         shouldHide ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
-      <nav
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-xl border px-4 py-2.5 transition-all duration-300 ${
-          isScrolled
-            ? 'border-white/10 bg-slate-950/80 shadow-lg shadow-black/40 backdrop-blur-xl'
-            : 'border-transparent bg-transparent'
-        }`}
-      >
+      <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center px-6 md:grid-cols-[1fr_auto_1fr]">
         {/* Logo */}
-        <Link href="/" className="flex items-center">
+        <Link href="/" className="flex items-center justify-self-start">
           <Image src="/images/logo.png" width={96} height={32} alt="HireLoop logo" priority />
         </Link>
 
-        {/* Desktop links */}
-        <ul className="hidden items-center gap-7 md:flex">
+        {/* Center links */}
+        <ul className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
             <li key={link.href}>
-              <Link
-                href={link.href}
-                className="text-sm text-slate-400 transition-colors hover:text-slate-50"
-              >
+              <Link href={link.href} className="text-sm text-slate-400 transition-colors hover:text-slate-50">
                 {link.label}
               </Link>
             </li>
           ))}
         </ul>
 
-        {/* Desktop actions */}
-        <div className="hidden items-center gap-2 md:flex">
+        {/* Right actions */}
+        <div className="hidden items-center gap-2 justify-self-end md:flex">
           <Link
             href="/signin"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-slate-300 transition-colors hover:border-indigo-500/40 hover:text-slate-50"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-indigo-500/40 hover:text-white"
           >
             Sign In
           </Link>
           <Link
             href="/post-job"
-            className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white shadow-md shadow-indigo-600/20 transition-colors hover:bg-indigo-500"
+            className="rounded-lg bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-950 transition-colors hover:bg-white"
           >
             Post a Job
           </Link>
@@ -107,9 +96,9 @@ const Navbar = () => {
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          aria-label="Toggle menu"
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isOpen}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/5 md:hidden"
+          className="flex h-9 w-9 items-center justify-center justify-self-end rounded-lg text-slate-300 transition-colors hover:bg-white/5 md:hidden"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <path
@@ -123,7 +112,7 @@ const Navbar = () => {
 
       {/* Mobile dropdown */}
       {isOpen && (
-        <div className="mx-auto mt-2 max-w-6xl rounded-xl border border-white/10 bg-slate-950/95 p-5 backdrop-blur-xl md:hidden">
+        <div className="mx-auto max-w-6xl border-t border-white/10 px-6 pb-6 pt-5 md:hidden">
           <ul className="flex flex-col gap-4">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -137,21 +126,18 @@ const Navbar = () => {
               </li>
             ))}
           </ul>
-
-          <div className="my-4 h-px bg-white/10" />
-
-          <div className="flex flex-col gap-2">
+          <div className="mt-5 flex flex-col gap-2">
             <Link
               href="/signin"
               onClick={closeMenu}
-              className="rounded-lg border border-white/10 py-2 text-center text-sm text-slate-300"
+              className="rounded-lg border border-white/10 py-2 text-center text-sm text-slate-200"
             >
               Sign In
             </Link>
             <Link
               href="/post-job"
               onClick={closeMenu}
-              className="rounded-lg bg-indigo-600 py-2 text-center text-sm font-medium text-white"
+              className="rounded-lg bg-slate-50 py-2 text-center text-sm font-medium text-slate-950"
             >
               Post a Job
             </Link>
