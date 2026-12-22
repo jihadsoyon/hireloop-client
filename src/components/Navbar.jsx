@@ -54,11 +54,11 @@ const Navbar = () => {
   const shouldHide = isHidden && !isOpen;
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl transition-transform duration-300 ease-out ${
-        shouldHide ? '-translate-y-full' : 'translate-y-0'
-      }`}
-    >
+<header
+  className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/95 backdrop-blur-xl transition-transform duration-300 ease-out ${
+    shouldHide ? '-translate-y-full' : 'translate-y-0'
+  }`}
+>
       <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center px-6 md:grid-cols-[1fr_auto_1fr]">
         {/* Logo */}
         <Link href="/" className="flex items-center justify-self-start">
@@ -79,16 +79,16 @@ const Navbar = () => {
         {/* Right actions */}
         <div className="hidden items-center gap-2 justify-self-end md:flex">
           <Link
-            href="/signin"
+            href="/auth/signin"
             className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-indigo-500/40 hover:text-white"
           >
             Sign In
           </Link>
           <Link
-            href="/post-job"
+            href="/auth/signup"
             className="rounded-lg bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-950 transition-colors hover:bg-white"
           >
-            Post a Job
+            Signup
           </Link>
         </div>
 
@@ -128,18 +128,18 @@ const Navbar = () => {
           </ul>
           <div className="mt-5 flex flex-col gap-2">
             <Link
-              href="/signin"
+              href="/auth/signin"
               onClick={closeMenu}
               className="rounded-lg border border-white/10 py-2 text-center text-sm text-slate-200"
             >
               Sign In
             </Link>
             <Link
-              href="/post-job"
+              href="/auth/signup"
               onClick={closeMenu}
               className="rounded-lg bg-slate-50 py-2 text-center text-sm font-medium text-slate-950"
             >
-              Post a Job
+              Sign up
             </Link>
           </div>
         </div>
