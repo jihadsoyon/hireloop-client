@@ -5,6 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
 import { redirect } from 'next/navigation';
+import { Description, Label, Radio, RadioGroup } from "@heroui/react";
+
 
 const EyeIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -57,8 +59,9 @@ const SignInLink = ({ className = '' }) => (
 const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [role, setRole] = useState('seeker')
 
-  const handleSubmit = async(e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget)
     const { fullName, email, password } = Object.fromEntries(formData.entries())
@@ -68,14 +71,17 @@ const SignupPage = () => {
     const { data, error } = await authClient.signUp.email({
       name: fullName, // required, The name of the user.
       email: email, // required, The email address of the user.
-      password: password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
-       // An optional profile image of the user.
+      password: password,
+      role,    
+      // An optional profile image of the user.
       callbackURL: "/", // An optional URL to redirect to after the user signs up.
     });
-
-    if(data){
+    
+    console.log(data, error, 'from sign up page');
+    if (data) {
       redirect('/')
     }
+
 
 
   };
@@ -180,6 +186,7 @@ const SignupPage = () => {
                 Full Name
               </label>
               <input
+                required
                 id="fullName"
                 name="fullName"
                 type="text"
@@ -193,6 +200,7 @@ const SignupPage = () => {
                 Email Address
               </label>
               <input
+               required
                 id="email"
                 name="email"
                 type="email"
@@ -207,6 +215,7 @@ const SignupPage = () => {
               </label>
               <div className="relative">
                 <input
+                 required
                   id="password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
@@ -224,6 +233,31 @@ const SignupPage = () => {
               </div>
             </div>
 
+           {/* Role */}
+            <div className="flex flex-col gap-4">
+              <Label className='text-slate-300'>Select Your Role</Label>
+              <RadioGroup defaultValue="seeker" name="role" orientation="horizontal" onChange={value => setRole(value)}>
+                <Radio selected value="seeker">
+                  <Radio.Content className={'text-slate-300'}>
+                    <Radio.Control>
+                      <Radio.Indicator />
+                    </Radio.Control>
+                    Job Seeker
+                  </Radio.Content>
+
+                </Radio>
+                <Radio value="recruiter">
+                  <Radio.Content className={'text-slate-300'}>
+                    <Radio.Control>
+                      <Radio.Indicator />
+                    </Radio.Control>
+                    Recruiter
+                  </Radio.Content>
+
+                </Radio>
+              </RadioGroup>
+            </div>
+
             <label className="flex cursor-pointer items-start gap-2 pt-1 text-xs text-slate-400">
               <input
                 type="checkbox"
@@ -234,8 +268,8 @@ const SignupPage = () => {
               />
               <span>
                 I agree to the{' '}
-                <span className="font-medium text-white underline underline-offset-2">Terms of Service</span> and{' '}
-                <span className="font-medium text-white underline underline-offset-2">Privacy Policy</span>
+                <Link href="/terms" className="font-medium text-white underline underline-offset-2">Terms of Service</Link> and{' '}
+                <Link href="/privacy" className="font-medium text-white underline underline-offset-2">Privacy</Link>
               </span>
             </label>
 

@@ -215,8 +215,8 @@ const SigninPage = () => {
                             />
                             <span>
                                 I agree to the{' '}
-                                <span className="font-medium text-white underline underline-offset-2">Terms of Service</span> and{' '}
-                                <span className="font-medium text-white underline underline-offset-2">Privacy Policy</span>
+                                <Link href="/terms" className="font-medium text-white underline underline-offset-2">Terms of Service</Link>and{' '}
+                                <Link href="/privacy" className="font-medium text-white underline underline-offset-2">Privacy</Link>
                             </span>
                         </label>
 
