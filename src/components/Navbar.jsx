@@ -6,12 +6,13 @@ import { useEffect, useRef, useState } from 'react';
 
 const navLinks = [
   { label: 'Browse Jobs', href: '/jobs' },
-  { label: 'Company', href: '/company' },
+  { label: 'Companies', href: '/companies' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'Resources', href: '/resources' },
 ];
 
-const HIDE_AFTER = 80; // ei pixel er pore scroll korle navbar hide hobe
-const SCROLL_THRESHOLD = 5; // chhoto jitter ignore korar jonno
+const HIDE_AFTER = 80;
+const SCROLL_THRESHOLD = 5;
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,43 +20,39 @@ const Navbar = () => {
   const [isHidden, setIsHidden] = useState(false);
   const lastScrollY = useRef(0);
 
+  // Scroll down hole hide, scroll up hole show
   useEffect(() => {
     lastScrollY.current = window.scrollY;
     let ticking = false;
 
-    const updateNavbar = () => {
+    const update = () => {
       const currentY = window.scrollY;
       const diff = currentY - lastScrollY.current;
 
       setIsScrolled(currentY > 10);
 
       if (currentY < HIDE_AFTER) {
-        // Page er ekdom uporer dike thakle navbar sobsomoy dekhabe
         setIsHidden(false);
       } else if (Math.abs(diff) > SCROLL_THRESHOLD) {
-        // Niche scroll korle hide, uporer dike scroll korle show
         setIsHidden(diff > 0);
         lastScrollY.current = currentY;
       }
-
       ticking = false;
     };
 
-    const handleScroll = () => {
+    const onScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(updateNavbar);
+        window.requestAnimationFrame(update);
         ticking = true;
       }
     };
 
-    updateNavbar();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const closeMenu = () => setIsOpen(false);
-
-  // Mobile menu khola thakle navbar hide hobe na
   const shouldHide = isHidden && !isOpen;
 
   return (
@@ -65,79 +62,75 @@ const Navbar = () => {
       }`}
     >
       <nav
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-5 py-3 transition-all duration-300 ${
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-xl border px-4 py-2.5 transition-all duration-300 ${
           isScrolled
-            ? 'border-white/10 bg-black/70 shadow-lg shadow-indigo-500/10 backdrop-blur-xl'
-            : 'border-white/5 bg-black/40 backdrop-blur-md'
+            ? 'border-white/10 bg-slate-950/80 shadow-lg shadow-black/40 backdrop-blur-xl'
+            : 'border-transparent bg-transparent'
         }`}
       >
         {/* Logo */}
-            <Link href="/" className="text-xl font-bold tracking-tight text-white">
-            <Image src={'/images/logo.png'} width={100} height={200} alt='hireloop logo'/>
-            </Link>
+        <Link href="/" className="flex items-center">
+          <Image src="/images/logo.png" width={96} height={32} alt="HireLoop logo" priority />
+        </Link>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-8 md:flex">
-          <ul className="flex items-center gap-6">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="text-sm text-zinc-300 transition-colors hover:text-white"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <ul className="hidden items-center gap-7 md:flex">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="text-sm text-slate-400 transition-colors hover:text-slate-50"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-          <div className="h-5 w-px bg-white/10" />
-
+        {/* Desktop actions */}
+        <div className="hidden items-center gap-2 md:flex">
           <Link
             href="/signin"
-            className="text-sm font-medium text-indigo-400 transition-colors hover:text-indigo-300"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-slate-300 transition-colors hover:border-indigo-500/40 hover:text-slate-50"
           >
             Sign In
           </Link>
-
           <Link
-            href="/get-started"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-indigo-600/30 transition-all hover:bg-indigo-500 hover:shadow-indigo-500/40"
+            href="/post-job"
+            className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white shadow-md shadow-indigo-600/20 transition-colors hover:bg-indigo-500"
           >
-            Get Started
+            Post a Job
           </Link>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile toggle */}
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label="Toggle menu"
           aria-expanded={isOpen}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10 md:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/5 md:hidden"
         >
-          {isOpen ? (
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d={isOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
+            />
+          </svg>
         </button>
       </nav>
 
       {/* Mobile dropdown */}
       {isOpen && (
-        <div className="mx-auto mt-2 max-w-6xl rounded-2xl border border-white/10 bg-black/90 p-5 backdrop-blur-xl md:hidden">
+        <div className="mx-auto mt-2 max-w-6xl rounded-xl border border-white/10 bg-slate-950/95 p-5 backdrop-blur-xl md:hidden">
           <ul className="flex flex-col gap-4">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   onClick={closeMenu}
-                  className="block text-zinc-300 transition-colors hover:text-white"
+                  className="block text-sm text-slate-400 transition-colors hover:text-slate-50"
                 >
                   {link.label}
                 </Link>
@@ -147,20 +140,20 @@ const Navbar = () => {
 
           <div className="my-4 h-px bg-white/10" />
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
             <Link
               href="/signin"
               onClick={closeMenu}
-              className="text-center text-sm font-medium text-indigo-400"
+              className="rounded-lg border border-white/10 py-2 text-center text-sm text-slate-300"
             >
               Sign In
             </Link>
             <Link
-              href="/get-started"
+              href="/post-job"
               onClick={closeMenu}
-              className="rounded-lg bg-indigo-600 py-2 text-center text-sm font-medium text-white hover:bg-indigo-500"
+              className="rounded-lg bg-indigo-600 py-2 text-center text-sm font-medium text-white"
             >
-              Get Started
+              Post a Job
             </Link>
           </div>
         </div>
