@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { authClient } from '@/lib/auth-client';
+import { redirect } from 'next/navigation';
 
 const EyeIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -56,9 +58,26 @@ const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async(e) => {
     e.preventDefault();
-    // TODO: signup API call ekhane hobe
+    const formData = new FormData(e.currentTarget)
+    const { fullName, email, password } = Object.fromEntries(formData.entries())
+    // console.log(allFromData, 'from signup page');
+    // TODO: signup API call ekhane hobe email fullName password
+
+    const { data, error } = await authClient.signUp.email({
+      name: fullName, // required, The name of the user.
+      email: email, // required, The email address of the user.
+      password: password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
+       // An optional profile image of the user.
+      callbackURL: "/", // An optional URL to redirect to after the user signs up.
+    });
+
+    if(data){
+      redirect('/')
+    }
+
+
   };
 
   const inputClass =
@@ -160,14 +179,26 @@ const SignupPage = () => {
               <label htmlFor="fullName" className="mb-1.5 block text-xs font-medium text-slate-300">
                 Full Name
               </label>
-              <input id="fullName" type="text" placeholder="John Doe" className={inputClass} />
+              <input
+                id="fullName"
+                name="fullName"
+                type="text"
+                placeholder="John Doe"
+                className={inputClass}
+              />
             </div>
 
             <div>
               <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-slate-300">
                 Email Address
               </label>
-              <input id="email" type="email" placeholder="you@example.com" className={inputClass} />
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                className={inputClass}
+              />
             </div>
 
             <div>
@@ -177,6 +208,7 @@ const SignupPage = () => {
               <div className="relative">
                 <input
                   id="password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   className={`${inputClass} pr-10`}
@@ -195,6 +227,7 @@ const SignupPage = () => {
             <label className="flex cursor-pointer items-start gap-2 pt-1 text-xs text-slate-400">
               <input
                 type="checkbox"
+                name="terms"
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
                 className="mt-0.5 h-3.5 w-3.5 accent-indigo-500"

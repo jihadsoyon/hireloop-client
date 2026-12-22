@@ -1,7 +1,9 @@
 'use client';
 
+import { authClient } from '@/lib/auth-client';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 const navLinks = [
@@ -14,10 +16,83 @@ const navLinks = [
 const HIDE_AFTER = 80;
 const SCROLL_THRESHOLD = 5;
 
-const Navbar = () => {
+const getInitials = (name = '') =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase() || 'U';
+
+const UserAvatar = ({ user, size = 'h-8 w-8' }) => {
+  if (user?.image) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={user.image}
+        alt={user.name || 'User avatar'}
+        referrerPolicy="no-referrer"
+        className={`${size} rounded-full border border-white/10 object-cover`}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={`${size} flex items-center justify-center rounded-full border border-white/10 bg-indigo-600/30 text-xs font-semibold text-indigo-100`}
+    >
+      {getInitials(user?.name)}
+    </div>
+  );
+};
+
+// Navbar er baire define kora, jate re-render e remount na hoy
+const DesktopAuth = ({ user, onSignout }) => {
+  if (user) {
+    return (
+      <div className="flex items-center gap-3">
+        <UserAvatar user={user} />
+        <button
+          type="button"
+          onClick={onSignout}
+          className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-red-500/40 hover:text-white"
+        >
+          Sign Out
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/auth/signin"
+        className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-indigo-500/40 hover:text-white"
+      >
+        Sign In
+      </Link>
+      <Link
+        href="/auth/signup"
+        className="rounded-lg bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-950 transition-colors hover:bg-white"
+      >
+        Signup
+      </Link>
+    </div>
+  );
+};
+
+const Navbar = ({ initialUser = null }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const lastScrollY = useRef(0);
+  const router = useRouter();
+
+  const { data: session, isPending } = authClient.useSession();
+
+  // Session load hoar age server theke pawa user dekhabo, tar por client session
+  const user = isPending ? initialUser : session?.user ?? null;
+  const isLoggedIn = !!user;
 
   // Niche scroll korle hide, uporer dike scroll korle show
   useEffect(() => {
@@ -53,12 +128,24 @@ const Navbar = () => {
   // Mobile menu khola thakle navbar hide hobe na
   const shouldHide = isHidden && !isOpen;
 
+  const handleSignout = async () => {
+    closeMenu();
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.push('/auth/signin');
+          router.refresh(); // server layout er session abar fresh kore
+        },
+      },
+    });
+  };
+
   return (
-<header
-  className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/95 backdrop-blur-xl transition-transform duration-300 ease-out ${
-    shouldHide ? '-translate-y-full' : 'translate-y-0'
-  }`}
->
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-slate-950/95 backdrop-blur-xl transition-transform duration-300 ease-out ${
+        shouldHide ? '-translate-y-full' : 'translate-y-0'
+      }`}
+    >
       <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center px-6 md:grid-cols-[1fr_auto_1fr]">
         {/* Logo */}
         <Link href="/" className="flex items-center justify-self-start">
@@ -76,20 +163,9 @@ const Navbar = () => {
           ))}
         </ul>
 
-        {/* Right actions */}
-        <div className="hidden items-center gap-2 justify-self-end md:flex">
-          <Link
-            href="/auth/signin"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-indigo-500/40 hover:text-white"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/auth/signup"
-            className="rounded-lg bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-950 transition-colors hover:bg-white"
-          >
-            Signup
-          </Link>
+        {/* Right actions (desktop) */}
+        <div className="hidden justify-self-end md:flex">
+          <DesktopAuth user={user} onSignout={handleSignout} />
         </div>
 
         {/* Mobile toggle */}
@@ -126,21 +202,43 @@ const Navbar = () => {
               </li>
             ))}
           </ul>
+
           <div className="mt-5 flex flex-col gap-2">
-            <Link
-              href="/auth/signin"
-              onClick={closeMenu}
-              className="rounded-lg border border-white/10 py-2 text-center text-sm text-slate-200"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/auth/signup"
-              onClick={closeMenu}
-              className="rounded-lg bg-slate-50 py-2 text-center text-sm font-medium text-slate-950"
-            >
-              Sign up
-            </Link>
+            {isLoggedIn ? (
+              <>
+                <div className="flex items-center gap-3 pb-2">
+                  <UserAvatar user={user} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-100">{user.name}</p>
+                    <p className="truncate text-xs text-slate-400">{user.email}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSignout}
+                  className="rounded-lg border border-white/10 py-2 text-center text-sm text-slate-200 transition-colors hover:border-red-500/40 hover:text-white"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/auth/signin"
+                  onClick={closeMenu}
+                  className="rounded-lg border border-white/10 py-2 text-center text-sm text-slate-200"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/auth/signup"
+                  onClick={closeMenu}
+                  className="rounded-lg bg-slate-50 py-2 text-center text-sm font-medium text-slate-950"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
