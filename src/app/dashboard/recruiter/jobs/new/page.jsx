@@ -1,5 +1,7 @@
 "use client";
 
+import { createJob } from "@/lib/actions/jobs";
+import { toast } from "@heroui/react";
 import { useState } from "react";
 
 const inputClass =
@@ -15,7 +17,7 @@ const jobTypes = ["Full-time", "Part-time", "Remote", "Contract", "Internship"];
 export default function NewJobPage() {
     const [jobType, setJobType] = useState("Full-time");
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async(e) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
 
@@ -23,6 +25,12 @@ export default function NewJobPage() {
             ...Object.fromEntries(formData.entries()),
             remoteAllowed: formData.has("remoteAllowed"), // true | false
         };
+
+        const res = await createJob(payload);
+        if(res.insertedId){
+            toast.success("Job posted successfully");
+            e.target.reset();
+        }
 
         console.log("final data from job form", payload);
     };
