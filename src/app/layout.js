@@ -13,7 +13,7 @@ export default async function RootLayout({ children }) {
   });
 
   return (
-    <html lang="en">
+    <html lang="en" className='dark'>
       <body>
         <ConditionalShell
           navbar={<Navbar initialUser={session?.user ?? null} />}
