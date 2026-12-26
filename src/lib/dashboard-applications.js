@@ -1,0 +1,38 @@
+export const recruiterApplications = [
+  {
+    id: 1,
+    name: "Julianne Moore",
+    image: null,
+    role: "Senior Product Designer",
+    appliedAt: "Oct 24, 2023",
+    experience: "6 years",
+    status: "Interviewing",
+  },
+  {
+    id: 2,
+    name: "Robert Downey",
+    image: null,
+    role: "Backend Engineer",
+    appliedAt: "Oct 23, 2023",
+    experience: "4 years",
+    status: "New",
+  },
+  {
+    id: 3,
+    name: "Emma Stone",
+    image: null,
+    role: "Marketing Lead",
+    appliedAt: "Oct 22, 2023",
+    experience: "8 years",
+    status: "Reviewing",
+  },
+  {
+    id: 4,
+    name: "Chris Pratt",
+    image: null,
+    role: "Product Manager",
+    appliedAt: "Oct 21, 2023",
+    experience: "5 years",
+    status: "Rejected",
+  },
+];
