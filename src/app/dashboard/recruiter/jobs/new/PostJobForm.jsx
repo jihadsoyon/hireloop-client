@@ -18,11 +18,11 @@ const jobTypes = ["Full-time", "Part-time", "Remote", "Contract", "Internship"];
 export default function PostJobForm({company}) {
     console.log(company, 'from post jobsform');
     const [jobType, setJobType] = useState("Full-time");
-    const [mockCoampany] = useState({
-        name: "Acme Corp (Auto Filled)",
-        id: "company_123",
-        isApproved: true,
-    })
+    // const [company] = useState({
+    //     name: "Acme Corp (Auto Filled)",
+    //     id: "company_123",
+    //     isApproved: true,
+    // })
 
     const handleSubmit = async(e) => {
         e.preventDefault();
@@ -31,7 +31,9 @@ export default function PostJobForm({company}) {
         const payload = {
             ...Object.fromEntries(formData.entries()),
             remoteAllowed: formData.has("remoteAllowed"), // true | false
-            companyId: mockCoampany.id ,
+            companyId: company._id,
+            companyName: company.name,
+            companyLogo: company.logo,
             status: 'active',
             isPublicelyVisible: true
         };

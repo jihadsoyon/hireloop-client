@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCompanyJobs } from "@/lib/api/jobs";
 import { Plus } from "@gravity-ui/icons";
 import { Eye, Pencil, TrashBin } from "@gravity-ui/icons";
+import { getLoggedinRecruiterCompany } from "@/lib/api/companies";
 
 const statusStyles = {
     active: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
@@ -22,8 +23,8 @@ const formatSalary = ({ minSalary, maxSalary, frequency }) => {
 };
 
 const RecruiterJobs = async () => {
-    const companyId = "company_123";
-    const jobs = await getCompanyJobs(companyId);
+    const company = await getLoggedinRecruiterCompany()
+    const jobs = await getCompanyJobs(company?._id);
     const jobList = Array.isArray(jobs) ? jobs : [];
 
     return (
