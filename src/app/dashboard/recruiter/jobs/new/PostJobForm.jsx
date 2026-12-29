@@ -34,6 +34,10 @@ export default function PostJobForm({company}) {
             companyId: company._id,
             companyName: company.name,
             companyLogo: company.logo,
+            companyWebsite: company.website,
+            companyEmploye: company.employees,
+            companyLocation: company.location,
+            companyIndustry: company.industry,
             status: 'active',
             isPublicelyVisible: true
         };
