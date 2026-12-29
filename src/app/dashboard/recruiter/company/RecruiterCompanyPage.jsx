@@ -14,9 +14,8 @@ const statusStyles = {
 function StatusBadge({ status = "pending" }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
-        statusStyles[status] ?? statusStyles.pending
-      }`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${statusStyles[status] ?? statusStyles.pending
+        }`}
     >
       <span className="size-1.5 rounded-full bg-current" />
       {status}
@@ -35,7 +34,7 @@ function DetailItem({ label, value }) {
 
 export default function RecruiterCompanyPage({ recruiter, recruiterCompany }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const company = recruiterCompany;
+  const company = recruiterCompany?._id ? recruiterCompany : null;
 
   return (
     <div className="w-full p-6">
