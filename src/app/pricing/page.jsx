@@ -7,6 +7,7 @@ const plans = {
     seekers: [
         {
             name: "Free",
+            id: 'seeker_free',
             price: "$0",
             period: "forever",
             features: [
@@ -18,6 +19,7 @@ const plans = {
         },
         {
             name: "Pro",
+            id: 'seeker_pro',
             price: "$19",
             period: "month",
             features: [
@@ -29,6 +31,7 @@ const plans = {
         },
         {
             name: "Premium",
+            id: 'seeker_premium',
             price: "$39",
             period: "month",
             highlighted: true,
@@ -44,6 +47,7 @@ const plans = {
     recruiters: [
         {
             name: "Free",
+            id: 'recruiter_free',
             price: "$0",
             period: "forever",
             features: [
@@ -55,6 +59,7 @@ const plans = {
         },
         {
             name: "Growth",
+            id: 'recruiter_growth',
             price: "$49",
             period: "month",
             highlighted: true,
@@ -67,6 +72,7 @@ const plans = {
         },
         {
             name: "Enterprise",
+            id: 'recruiter_enterprice',
             price: "$149",
             period: "month",
             features: [
@@ -132,19 +138,20 @@ function PlanCard({ plan }) {
                 ))}
             </ul>
 
-            <div>
-                <form action="/api/checkout_sessions" method="POST">
-                    <section>
-                        <button  type="submit" role="link" className={`mt-auto h-10 rounded-lg text-sm font-medium transition-colors ${plan.highlighted
-                        ? "bg-gradient-to-r from-indigo-600 to-violet-500 text-white"
-                        : "border border-white/10 bg-white/[0.03] text-slate-200 hover:text-white"
-                        }`}>
-                             Choose {plan.name}
-                        </button>
-                    </section>
-                </form>
-               
-            </div>
+            {/* Form action/method same rakha hoyeche, Stripe checkout ar kaj korbe */}
+            <form action="/api/checkout_sessions" method="POST" className="mt-auto w-full">
+            <input type="hidden" name="plan_id" value={plan.id}/>
+                <button
+                    type="submit"
+                    role="link"
+                    className={`h-10 w-full cursor-pointer rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.98] ${plan.highlighted
+                        ? "bg-gradient-to-r from-indigo-600 to-violet-500 text-white hover:opacity-90 hover:shadow-[0_0_20px_-4px_rgba(99,102,241,0.6)]"
+                        : "border border-white/10 bg-white/[0.03] text-slate-200 hover:border-indigo-500/40 hover:bg-white/[0.06] hover:text-white"
+                        }`}
+                >
+                    Choose {plan.name}
+                </button>
+            </form>
         </div>
     );
 }
@@ -175,7 +182,7 @@ export default function PricingPage() {
                         key={tab.key}
                         type="button"
                         onClick={() => setAudience(tab.key)}
-                        className={`h-9 rounded-lg px-5 text-sm font-medium transition-colors ${audience === tab.key
+                        className={`h-9 rounded-lg px-5 text-sm cursor-pointer font-medium transition-colors ${audience === tab.key
                             ? "bg-slate-50 text-slate-950"
                             : "text-slate-400 hover:text-slate-100"
                             }`}
