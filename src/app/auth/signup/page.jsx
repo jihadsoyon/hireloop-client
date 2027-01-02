@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-import { redirect } from 'next/navigation';
+import { redirect, useRouter, useSearchParams } from 'next/navigation';
 import { Description, Label, Radio, RadioGroup } from "@heroui/react";
 
 
@@ -47,10 +47,10 @@ const PartnerIcons = () => (
   </div>
 );
 
-const SignInLink = ({ className = '' }) => (
+const SignInLink = ({ className = '', redirectTo }) => (
   <p className={`text-sm text-slate-400 ${className}`}>
     Already have an account?{' '}
-    <Link href="/auth/signin" className="font-semibold text-white hover:underline">
+    <Link href={`/auth/signin?redirect=${redirectTo}`} className="font-semibold text-white hover:underline">
       Sign In
     </Link>
   </p>
@@ -59,7 +59,10 @@ const SignInLink = ({ className = '' }) => (
 const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  const [role, setRole] = useState('seeker')
+  const [role, setRole] = useState('seeker');
+  const router = useRouter()
+  const searchparams = useSearchParams();
+  let redirectTo = searchparams.get("redirect") || "/"
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -72,14 +75,14 @@ const SignupPage = () => {
       name: fullName, // required, The name of the user.
       email: email, // required, The email address of the user.
       password: password,
-      role,    
+      role,
       // An optional profile image of the user.
-      callbackURL: "/", // An optional URL to redirect to after the user signs up.
+       // An optional URL to redirect to after the user signs up.
     });
-    
+
     console.log(data, error, 'from sign up page');
     if (data) {
-      redirect('/')
+      router.push(redirectTo)
     }
 
 
@@ -200,7 +203,7 @@ const SignupPage = () => {
                 Email Address
               </label>
               <input
-               required
+                required
                 id="email"
                 name="email"
                 type="email"
@@ -215,7 +218,7 @@ const SignupPage = () => {
               </label>
               <div className="relative">
                 <input
-                 required
+                  required
                   id="password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
@@ -233,7 +236,7 @@ const SignupPage = () => {
               </div>
             </div>
 
-           {/* Role */}
+            {/* Role */}
             <div className="flex flex-col gap-4">
               <Label className='text-slate-300'>Select Your Role</Label>
               <RadioGroup defaultValue="seeker" name="role" orientation="horizontal" onChange={value => setRole(value)}>
@@ -283,7 +286,7 @@ const SignupPage = () => {
           </form>
 
           {/* Desktop: Sign In below form */}
-          <SignInLink className="mt-6 hidden text-center lg:block" />
+          <SignInLink className="mt-6 hidden text-center lg:block" redirectTo={redirectTo}/>
         </div>
 
         {/* Mobile-only bottom trusted section */}

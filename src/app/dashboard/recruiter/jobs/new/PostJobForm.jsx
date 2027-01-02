@@ -18,11 +18,6 @@ const jobTypes = ["Full-time", "Part-time", "Remote", "Contract", "Internship"];
 export default function PostJobForm({company}) {
     console.log(company, 'from post jobsform');
     const [jobType, setJobType] = useState("Full-time");
-    // const [company] = useState({
-    //     name: "Acme Corp (Auto Filled)",
-    //     id: "company_123",
-    //     isApproved: true,
-    // })
 
     const handleSubmit = async(e) => {
         e.preventDefault();

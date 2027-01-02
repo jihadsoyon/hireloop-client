@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const EyeIcon = () => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -44,10 +45,10 @@ const PartnerIcons = () => (
     </div>
 );
 
-const SignInLink = ({ className = '' }) => (
+const SignInLink = ({ className = '', redirectTo}) => (
     <p className={`text-sm text-slate-400 ${className}`}>
         Don't have an account?{' '}
-        <Link href="/auth/signup" className="font-semibold text-white hover:underline">
+        <Link href={`/auth/signup?redirect=${redirectTo}`} className="font-semibold text-white hover:underline">
             Sign up
         </Link>
     </p>
@@ -56,6 +57,9 @@ const SignInLink = ({ className = '' }) => (
 const SigninPage = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [agreed, setAgreed] = useState(false);
+    const router = useRouter()
+    const searchparams = useSearchParams();
+    let redirectTo = searchparams.get("redirect") || "/"
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -65,10 +69,10 @@ const SigninPage = () => {
             email: email, // required, The email address of the user.
             password: password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
             rememberMe: true, // If false, the user will be signed out when the browser is closed. (optional) (default: true)
-            callbackURL: "/", // An optional URL to redirect to after the user signs in. (optional)
+             // An optional URL to redirect to after the user signs in. (optional)
         });
         if (data) {
-            redirect('/')
+            router.push(redirectTo)
         }
         // TODO: signup API call ekhane hobe
     };
@@ -230,7 +234,7 @@ const SigninPage = () => {
                     </form>
 
                     {/* Desktop: Sign In below form */}
-                    <SignInLink className="mt-6 hidden text-center lg:block" />
+                    <SignInLink className="mt-6 hidden text-center lg:block" redirectTo={redirectTo}/>
                 </div>
 
                 {/* Mobile-only bottom trusted section */}

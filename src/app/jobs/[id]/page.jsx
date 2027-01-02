@@ -127,12 +127,9 @@ export default async function JobDetailsPage({ params }) {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="h-11 shrink-0 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-500 px-6 text-sm font-medium text-white"
-        >
-          Apply Now
-        </button>
+        <Link href={`/jobs/${id}/apply`}>
+          <button type="button" className="h-11 shrink-0 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-500 px-6 text-sm font-medium text-white cursor-pointer">Apply Now</button>
+        </Link>
       </section>
 
       {/* Quick info */}
