@@ -26,6 +26,7 @@ function Section({ title, children }) {
 }
 
 export default function JobApplyForm({ job, applicant }) {
+    console.log(job, 'application page');
     const isClosed = job.deadline && new Date(job.deadline) < new Date();
 
     const handleSubmit = async(e) => {
@@ -33,6 +34,8 @@ export default function JobApplyForm({ job, applicant }) {
         const formData = new FormData(e.currentTarget);
         const payload = {
             ...Object.fromEntries(formData.entries()),
+            companyName: job?.companyName,
+            jobTitle: job?.jobTitle,
             jobId: job._id,
             applicantId: applicant?.id,
         };
